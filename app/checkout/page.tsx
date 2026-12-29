@@ -327,11 +327,11 @@ export default function CheckoutSteps() {
                   onSelect={setSelectedAddressId}
                 />
                 {selectedAddressId === "new" && (
-                  <ShippingForm value={shippingAddress} onChange={setShippingAddress} errors={errors} />
+                  <ShippingForm value={shippingAddress} showSaveAddressHint={true} onChange={setShippingAddress} errors={errors} />
                 )}
               </>
             ) : (
-              <ShippingForm value={shippingAddress} onChange={setShippingAddress} errors={errors} />
+              <ShippingForm value={shippingAddress} showSaveAddressHint={false} onChange={setShippingAddress} errors={errors} />
             )}
 
             {/*
