@@ -123,7 +123,7 @@ export function orderConfirmationEmail(order: IOrder, invoiceUrl?: string): { su
     ${paragraph(`<strong>Payment</strong><br>${esc(order.paymentMethod.toUpperCase())} (status: ${esc(order.paymentStatus)})`)}
     `
   );
-  return { subject: `Order confirmed — #${order.orderNumber}`, html };
+  return { subject: `Elite Soul - Order confirmed — #${order.orderNumber}`, html };
 }
 
 export function returnStatusEmail(
