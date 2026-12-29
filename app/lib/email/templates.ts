@@ -1,9 +1,13 @@
 import type { IOrder } from "@/app/models/Order";
 
-const INK = "#1c1917";
+// Replace with your website's pink.
+const PINK = "#e0629b";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "";
+const LOGO_URL = `${SITE_URL}/images/logo.png`;
+const INK = "#1c1b19";
 const MUTED = "#6b645d";
 const LINE = "#e7e2dc";
-const PAGE = "#f4f4f3";
+const PAGE = "#f3efe7";
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
 
 const formatINR = (v: number) => `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -25,12 +29,17 @@ const esc = (v: unknown) =>
 function deliveryCharge(order: IOrder): number {
   const stored = Number(order.delivery) || 0;
   if (stored > 0) return stored;
-  const implied = order.total - order.subtotal + (order.discount || 0);
+  const implied = order.total - order.subtotal + (order.discount || 0) - (order.codFee || 0);
   return Math.max(0, Math.round(implied * 100) / 100);
 }
 
-const paragraph = (html: string) =>
-  `<p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6;">${html}</p>`;
+const invoiceButton = (url?: string) =>
+  url
+    ? `<p style="margin: 0 0 20px; text-align: center;"><a href="${esc(url)}" style="display: inline-block; padding: 12px 24px; background: ${PINK}; color: #ffffff; font-size: 14px; font-weight: bold; text-decoration: none; border-radius: 4px;">Download invoice</a></p>`
+    : "";
+
+const paragraph = (html: string, bold = false) =>
+  `<p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; font-weight: ${bold ? 700 : 400};">${html}</p>`;
 
 function emailShell(title: string, preview: string, bodyHtml: string): string {
   return `
@@ -38,10 +47,13 @@ function emailShell(title: string, preview: string, bodyHtml: string): string {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: ${PAGE};">
     <tr><td align="center" style="padding: 24px 12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; background: #ffffff; font-family: ${FONT}; color: ${INK}; text-align: left;">
-        <tr><td style="background: ${INK}; padding: 22px 28px; font-family: Georgia, serif; font-size: 22px; color: #ffffff;">Elite Soul</td></tr>
+        <tr><td align="center" style="padding: 24px; border-bottom: 4px solid ${PINK}; font-family: Georgia, serif; font-size: 36px; font-weight: bold;">
+          <a href="${SITE_URL}" style="color: #000000; text-decoration: none;"><img src="${LOGO_URL}" width="64" alt="" style="vertical-align: middle; margin-right: 12px;"><span style="vertical-align: middle;">Elite Soul</span></a>
+        </td></tr>
         <tr><td style="padding: 28px;">
           <h1 style="margin: 0 0 16px; font-family: Georgia, serif; font-size: 24px; font-weight: normal;">${title}</h1>
           ${bodyHtml}
+          <p style="margin: 8px 0 0; text-align: center; font-size: 15px; font-weight: bold; color: ${PINK};">Thank you for shopping with us!</p>
         </td></tr>
         <tr><td style="padding: 18px 28px; border-top: 1px solid ${LINE}; font-size: 12px; color: ${MUTED};">
           Questions about your order? Just reply to this email.
@@ -53,24 +65,26 @@ function emailShell(title: string, preview: string, bodyHtml: string): string {
 
 function summaryRow(label: string, value: string, strong = false): string {
   const style = strong
-    ? `padding: 12px 0 0; border-top: 2px solid ${INK}; font-size: 17px; font-weight: 600;`
+    ? `padding: 12px 0 0; border-top: 2px solid ${PINK}; color: ${PINK}; font-size: 19px; font-weight: 700;`
     : `padding: 8px 0 0; font-size: 14px; color: ${MUTED};`;
   return `<tr><td style="${style}">${label}</td><td align="right" style="${style} white-space: nowrap;">${value}</td></tr>`;
 }
 
 function itemsTableHtml(order: IOrder): string {
   const rows = order.items
-    .map((item) => {
+    .map((item, index) => {
       const details = [
         item.size ? `Size ${esc(item.size)}` : "",
-        item.color ? esc(item.color) : "",
+        !item.color ? "" : /^#[0-9a-f]{6}$/i.test(item.color)
+          ? `Colour <span style="display: inline-block; width: 10px; height: 10px; background: ${item.color};"></span>`
+          : esc(item.color),
         `Qty ${item.quantity}`,
       ].filter(Boolean).join(", ");
 
       return `
     <tr>
       <td style="padding: 12px 12px 12px 0; border-bottom: 1px solid ${LINE}; font-size: 14px;">
-        ${esc(item.name)}<br><span style="font-size: 12px; color: ${MUTED};">${details}</span>
+        <strong style="color: ${PINK};">${index + 1}. ${esc(item.name)}</strong><br><span style="font-size: 12px; color: ${MUTED};">${details}</span>
       </td>
       <td align="right" valign="top" style="padding: 12px 0; border-bottom: 1px solid ${LINE}; font-size: 14px; white-space: nowrap;">
         ${formatINR(item.price * item.quantity)}
@@ -88,21 +102,23 @@ function itemsTableHtml(order: IOrder): string {
     ${summaryRow("Subtotal", formatINR(order.subtotal))}
     ${order.discount > 0 ? summaryRow(discountLabel, `−${formatINR(order.discount)}`) : ""}
     ${summaryRow("Delivery", delivery > 0 ? formatINR(delivery) : "Free")}
+    ${order.codFee ? summaryRow("COD fee", formatINR(order.codFee)) : ""}
     <tr><td colspan="2" style="height: 12px;"></td></tr>
     ${summaryRow("Total", formatINR(order.total), true)}
   </table>`;
 }
 
-export function orderConfirmationEmail(order: IOrder): { subject: string; html: string } {
+export function orderConfirmationEmail(order: IOrder, invoiceUrl?: string): { subject: string; html: string } {
   const a = order.shippingAddress;
   const number = esc(order.orderNumber);
   const html = emailShell(
     "Your order is confirmed",
     `Order #${number}, total ${formatINR(order.total)}`,
     `
-    ${paragraph(`Hi ${esc(a.fullName)}, thanks for your order. Here's your summary.`)}
+    ${paragraph(`Hi ${esc(a.fullName)}, thank you for your order! Here's your summary.`, true)}
     ${paragraph(`Order <strong>#${number}</strong><br>Placed on ${formatDate(order.createdAt)}`)}
     ${itemsTableHtml(order)}
+    ${invoiceButton(invoiceUrl)}
     ${paragraph(`<strong>Shipping to</strong><br>${esc(a.fullName)}<br>${esc(a.addressLine)}<br>${esc(a.city)}, ${esc(a.state)} ${esc(a.pincode)}`)}
     ${paragraph(`<strong>Payment</strong><br>${esc(order.paymentMethod.toUpperCase())} (status: ${esc(order.paymentStatus)})`)}
     `
@@ -139,7 +155,8 @@ export function returnStatusEmail(
 
 export function refundConfirmationEmail(
   order: IOrder,
-  refundAmount: number
+  refundAmount: number,
+  invoiceUrl?: string
 ): { subject: string; html: string } {
   const number = esc(order.orderNumber);
   const html = emailShell(
@@ -149,6 +166,7 @@ export function refundConfirmationEmail(
     ${paragraph(`Hi ${esc(order.shippingAddress.fullName)},`)}
     ${paragraph(`A refund of <strong>${formatINR(refundAmount)}</strong> has been issued for order #${number}. It should reflect in your original payment method within 5-7 business days.`)}
     ${itemsTableHtml(order)}
+    ${invoiceButton(invoiceUrl)}
     `
   );
   return { subject: `Refund processed — #${order.orderNumber}`, html };

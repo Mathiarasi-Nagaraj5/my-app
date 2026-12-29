@@ -16,25 +16,24 @@ interface Attachment {
   content: Buffer;
 }
 
-async function getInvoiceAttachment(order: IOrder): Promise<Attachment | null> {
+// Returns the invoice link (for the button) and the PDF (to attach).
+async function getInvoice(order: IOrder): Promise<{ url?: string; attachments?: Attachment[] }> {
   const shiprocketOrderId = order.shipment?.shiprocketOrderId;
   if (!shiprocketOrderId) {
     console.warn(`No Shiprocket order yet for ${order.orderNumber}, sending without invoice.`);
-    return null;
+    return {};
   }
 
+  let url: string | undefined;
   try {
-    const url = await generateInvoice([shiprocketOrderId]);
+    url = await generateInvoice([shiprocketOrderId]);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Invoice download failed (${res.status})`);
-
-    return {
-      filename: `invoice-${order.orderNumber}.pdf`,
-      content: Buffer.from(await res.arrayBuffer()),
-    };
+    const content = Buffer.from(await res.arrayBuffer());
+    return { url, attachments: [{ filename: `invoice-${order.orderNumber}.pdf`, content }] };
   } catch (err) {
-    console.error("Invoice attachment failed:", err);
-    return null; // the email still sends without it
+    console.error("Invoice failed:", err);
+    return { url }; // the email still sends
   }
 }
 
@@ -69,14 +68,14 @@ export async function sendOrderConfirmationEmail(order: IOrder) {
   if (!order.shippingAddress.email) return;
   console.log(`Sending order confirmation email for order ${order.orderNumber}`);
 
-  const { subject, html } = orderConfirmationEmail(order);
-  const invoice = await getInvoiceAttachment(order);
+  const invoice = await getInvoice(order);
+  const { subject, html } = orderConfirmationEmail(order, invoice.url);
 
   return safeSend({
     to: order.shippingAddress.email,
     subject,
     html,
-    attachments: invoice ? [invoice] : undefined,
+    attachments: invoice.attachments,
   });
 }
 
@@ -92,14 +91,14 @@ export async function sendRefundConfirmationEmail(order: IOrder, refundAmount: n
   if (!order.shippingAddress.email) return;
   console.log(`Sending refund confirmation email for order ${order.orderNumber}`);
 
-  const { subject, html } = refundConfirmationEmail(order, refundAmount);
-  const invoice = await getInvoiceAttachment(order);
+  const invoice = await getInvoice(order);
+  const { subject, html } = refundConfirmationEmail(order, refundAmount, invoice.url);
 
   return safeSend({
     to: order.shippingAddress.email,
     subject,
     html,
-    attachments: invoice ? [invoice] : undefined,
+    attachments: invoice.attachments,
   });
 }
 
