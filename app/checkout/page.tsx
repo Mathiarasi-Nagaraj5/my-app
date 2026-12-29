@@ -331,7 +331,7 @@ export default function CheckoutSteps() {
                 )}
               </>
             ) : (
-              <ShippingForm value={shippingAddress} showSaveAddressHint={false} onChange={setShippingAddress} errors={errors} />
+              <ShippingForm value={shippingAddress} showSaveAddressHint={true} onChange={setShippingAddress} errors={errors} />
             )}
 
             {/*
