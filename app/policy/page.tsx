@@ -8,8 +8,7 @@ import { marked } from "marked";
 const DEFAULT_POLICY_MARKDOWN = `
 ## Shipping & Delivery
 
-- Free delivery on orders of ₹999 or more.
-- Orders below ₹999 incur a flat delivery charge, shown at checkout.
+- Free delivery on all online payments. A small delivery fee may apply on smaller orders, shown at checkout.
 - Cash on Delivery (COD) orders carry an additional ₹15 convenience fee.
 - Orders are typically shipped within a few business days and delivered within a week, depending on your location.
 

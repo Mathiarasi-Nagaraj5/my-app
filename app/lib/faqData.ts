@@ -70,7 +70,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         q: "Is delivery free?",
         a: [
-          "Delivery is free on all orders above ₹999. A small delivery fee may apply on smaller orders, shown at checkout.",
+          "Delivery is free on all online payments. A small delivery fee may apply on smaller orders, shown at checkout.",
         ],
       },
       {

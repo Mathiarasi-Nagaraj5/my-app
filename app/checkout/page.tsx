@@ -317,9 +317,9 @@ export default function CheckoutSteps() {
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.6fr_1fr]">
           <div className="flex flex-col gap-8">
-            {loadingAddresses ? (
-              <p className="text-sm text-charcoal/55">loading your addresses...</p>
-            ) : savedAddresses.length > 0 ? (
+            {loadingAddresses &&
+              <p className="text-sm text-charcoal/55">loading your addresses...</p>}
+           {savedAddresses.length > 0 ? (
               <>
                 <SavedAddressSelector
                   addresses={savedAddresses}

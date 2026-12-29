@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import { useCart } from "@/app/lib/context/CartContext";
 
 const formatINR = (v: number) => `₹${v.toLocaleString("en-IN")}`;
-const FREE_DELIVERY_THRESHOLD = 999;
+
 const DELIVERY_FEE = 79;
 
 interface OrderSummaryProps {
@@ -21,7 +21,7 @@ export default function OrderSummary({ subtotal, itemCount }: OrderSummaryProps)
   const [couponMessage, setCouponMessage] = useState("");
   const [applying, setApplying] = useState(false);
 
-  const delivery = subtotal >= FREE_DELIVERY_THRESHOLD || subtotal === 0 ? 0 : DELIVERY_FEE;
+  const delivery = subtotal >= 0 || subtotal === 0 ? 0 : DELIVERY_FEE;
   const total = subtotal + delivery - discount;
 
   const applyCoupon = async () => {

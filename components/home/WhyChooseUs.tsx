@@ -4,7 +4,7 @@ const REASONS = [
   {
     icon: Truck,
     title: "Free delivery",
-    desc: "on all orders above ₹999",
+    desc: "on all online payments",
   },
   {
     icon: RotateCcw,

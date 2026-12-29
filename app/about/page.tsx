@@ -64,7 +64,7 @@ export default function AboutPage() {
       <section className="grid grid-cols-1 gap-8 bg-pink px-6 py-14 text-center sm:grid-cols-3">
         <Promise value="240 GSM" label="Heavyweight premium cotton" />
         <Promise value="7 days" label="Easy, no-questions returns" />
-        <Promise value="₹999+" label="Free delivery on orders" />
+        <Promise value="Online Payment" label="Free delivery on orders" />
       </section>
 
       {/* collections */}

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { CheckCircle2, MapPin, Package } from "lucide-react";
+import { CheckCircle2, Icon, MapPin, Package } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 const formatINR = (v: number) => `₹${v.toLocaleString("en-IN")}`;
@@ -70,9 +70,9 @@ export default function OrderConfirmationContent() {
     <div className="mx-auto max-w-2xl px-6 py-10">
       {/* step indicator — "Done" active, matches the checkout page's style */}
       <div className="mb-8 flex justify-center gap-6 text-lg">
-        <Link href="/cart" className="text-pink hover:underline">1. Bag</Link>
+        <Link href="/cart" className="text-pink hover:underline">1. Bag </Link>
         <Link href="/checkout" className="text-pink hover:underline">2. Checkout</Link>
-        <span className="font-semibold text-pink">3. Done</span>
+        <span className="font-semibold text-pink">3.Confirmed</span>
       </div>
 
       {/* success header */}
@@ -124,6 +124,7 @@ export default function OrderConfirmationContent() {
           <div className="flex justify-between">
             <span>Delivery</span>
             <span>{order.delivery === 0 ? "free" : formatINR(order.delivery)}</span>
+            <Icon name="info" size={14} className="ml-1 inline-block text-charcoal/50" aria-label="All Online payment are delivery free" />
           </div>
           <div className="flex justify-between border-t border-charcoal/15 pt-2 text-base font-medium text-charcoal">
             <span>Total</span><span>{formatINR(order.total)}</span>
