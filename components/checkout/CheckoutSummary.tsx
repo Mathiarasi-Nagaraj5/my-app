@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { Icon, Lock } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { CartItem } from "@/app/lib/types";
 
@@ -57,7 +57,10 @@ export default function CheckoutSummary({
           </div>
         )}
       </div>
-
+  <p className="flex items-center gap-1 text-xs text-charcoal/50">
+    <Icon name="info" size={14} aria-hidden="true" iconNode={[]} />
+    Free delivery on all online payments
+  </p>
         {codFee > 0 && (
       <div className="flex justify-between text-sm text-ivory/75 pt-3.5">
         <span>COD convenience fee</span>

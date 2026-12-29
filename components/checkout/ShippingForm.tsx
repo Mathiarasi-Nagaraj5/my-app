@@ -32,8 +32,8 @@ console.log(showSaveAddressHint)
       {showSaveAddressHint && (
   <div className="mb-3 flex items-center justify-between gap-3 rounded-card border border-pink/30 bg-pink/5 px-4 py-3 text-sm text-charcoal">
     <span>Save your address in your profile to use it next time.</span>
-    <Link href="/profile" className="shrink-0 font-semibold text-pink hover:underline">
-      Go to Profile
+    <Link href="/profile/address" className="shrink-0 font-semibold text-pink hover:underline">
+      Manage Addresses
     </Link>
   </div>
 )}
