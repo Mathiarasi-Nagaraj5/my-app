@@ -2,7 +2,7 @@ import type { IOrder } from "@/app/models/Order";
 
 // Replace with your website's pink.
 const PINK = "#e0629b";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "";
+const SITE_URL = process.env.NEXT_API_URL || "";
 const LOGO_URL = `${SITE_URL}/images/logo.png`;
 const INK = "#1c1b19";
 const MUTED = "#6b645d";
