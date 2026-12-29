@@ -191,7 +191,7 @@ export default function ShopContent() {
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
               aria-label="Sort by"
-              className="h-11 rounded-md border border-charcoal/40 bg-transparent px-3 text-sm bg-charcoal text-ivory hover:bg-charcoal/90"
+              className="h-11 border border-charcoal/40  px-3 text-sm bg-charcoal text-ivory hover:bg-charcoal/90"
             >
               {SORT_LABELS.map(([value, label]) => (
                 <option key={value} value={value}>
