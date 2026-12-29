@@ -23,7 +23,7 @@ export default function ShippingForm({ value, onChange, showSaveAddressHint, err
   const update =
     (field: keyof ShippingAddress) => (e: React.ChangeEvent<HTMLInputElement>) =>
       onChange({ ...value, [field]: e.target.value });
-
+console.log(showSaveAddressHint)
   return (
     <div>
       <p className="mb-3.5 flex items-center gap-2 text-lg font-medium text-charcoal">
