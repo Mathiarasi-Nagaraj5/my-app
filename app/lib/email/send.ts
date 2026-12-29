@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 import { orderConfirmationEmail, returnStatusEmail, refundConfirmationEmail } from "./templates";
-import { generateInvoicePdf } from "@/app/lib/invoice/generateInvoicePdf";
 import type { IOrder } from "@/app/models/Order";
+import { generateInvoice } from "../shiprocket/client";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -17,12 +17,24 @@ interface Attachment {
 }
 
 async function getInvoiceAttachment(order: IOrder): Promise<Attachment | null> {
-  try {
-    const pdfBuffer = await generateInvoicePdf(order);
-    return { filename: `invoice-${order.orderNumber}.pdf`, content: pdfBuffer };
-  } catch (err) {
-    console.error("Invoice PDF generation failed for email:", err);
+  const shiprocketOrderId = order.shipment?.shiprocketOrderId;
+  if (!shiprocketOrderId) {
+    console.warn(`No Shiprocket order yet for ${order.orderNumber}, sending without invoice.`);
     return null;
+  }
+
+  try {
+    const url = await generateInvoice([shiprocketOrderId]);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Invoice download failed (${res.status})`);
+
+    return {
+      filename: `invoice-${order.orderNumber}.pdf`,
+      content: Buffer.from(await res.arrayBuffer()),
+    };
+  } catch (err) {
+    console.error("Invoice attachment failed:", err);
+    return null; // the email still sends without it
   }
 }
 
@@ -59,6 +71,7 @@ export async function sendOrderConfirmationEmail(order: IOrder) {
 
   const { subject, html } = orderConfirmationEmail(order);
   const invoice = await getInvoiceAttachment(order);
+
   return safeSend({
     to: order.shippingAddress.email,
     subject,
@@ -81,6 +94,7 @@ export async function sendRefundConfirmationEmail(order: IOrder, refundAmount: n
 
   const { subject, html } = refundConfirmationEmail(order, refundAmount);
   const invoice = await getInvoiceAttachment(order);
+
   return safeSend({
     to: order.shippingAddress.email,
     subject,

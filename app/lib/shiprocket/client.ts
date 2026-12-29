@@ -186,7 +186,20 @@ export function requestPickup(shipmentIds: number[]): Promise<RequestPickupRespo
     body: { shipment_id: shipmentIds },
   });
 }
+export async function generateInvoice(orderIds: number[]): Promise<string> {
+  const data = await shiprocketFetch<{
+    is_invoice_created: boolean;
+    invoice_url: string;
+  }>("/orders/print/invoice", {
+    method: "POST",
+    body: { ids: orderIds },
+  });
 
+  if (!data.is_invoice_created || !data.invoice_url) {
+    throw new Error("Shiprocket invoice not created");
+  }
+  return data.invoice_url;
+}
 export function trackByAwb(awbCode: string): Promise<TrackByAwbResponse> {
   return shiprocketFetch<TrackByAwbResponse>(`/courier/track/awb/${awbCode}`);
 }
