@@ -82,7 +82,7 @@ export default function CheckoutSummary({
       <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-ivory/50">
         <Lock size={12} /> Secure Checkout
       </p>
-       <p className="flex items-center gap-1 text-xs text-ivory/50 pt-2.5">
+       <p className="flex justify-center items-center gap-1 text-xs text-ivory/50 pt-2.5">
     Free delivery on all online payments
   </p>
     </div>
