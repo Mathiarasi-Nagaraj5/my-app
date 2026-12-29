@@ -120,7 +120,7 @@ function AddressesContent() {
   const handleDelete = async (id: string) => {
     const confirmed = await confirm({
       title: "Delete address",
-      message: "Delete this address?",
+      message: `Delete your ${form.label || "saved"} address?`,
       confirmLabel: "Delete",
       variant: "danger",
     });
@@ -146,7 +146,7 @@ function AddressesContent() {
 
         <div>
           <div className="mb-6 flex items-center justify-between">
-            <h1 className="font-serif text-2xl font-medium text-charcoal">
+            <h1 className=" text-2xl font-medium text-charcoal">
               Saved Addresses
             </h1>
             <Button variant="outline" size="sm" icon={<Plus size={14} />} onClick={startAdd}>
