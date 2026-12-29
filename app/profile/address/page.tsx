@@ -127,6 +127,11 @@ function AddressesContent() {
     if (!confirmed) return;
 
     const res = await fetch(`/api/addresses/${id}`, { method: "DELETE" });
+    console.log("Delete response:", res); // Debugging log
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.error("Delete failed:", errorText); // Debugging log
+    }
     if (res.ok) {
       setAddresses((prev) => prev.filter((a) => a._id !== id));
     } else {
@@ -193,10 +198,10 @@ function AddressesContent() {
 
               <div className="flex gap-2">
                 <Button variant="primary" size="sm" onClick={handleSave} disabled={saving}>
-                  {saving ? "saving..." : "save address"}
+                  {saving ? "Saving..." : "Save Address"}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={() => setShowForm(false)}>
-                  cancel
+                  Cancel
                 </Button>
               </div>
             </div>

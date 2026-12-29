@@ -1,7 +1,7 @@
 "use client";
 
 import Input from "@/components/ui/Input";
-
+import Link from "next/link";
 export interface ShippingAddress {
   fullName: string;
   phone: string;
@@ -15,10 +15,11 @@ export interface ShippingAddress {
 interface ShippingFormProps {
   value: ShippingAddress;
   onChange: (next: ShippingAddress) => void;
+   showSaveAddressHint?: boolean;
   errors?: Partial<Record<keyof ShippingAddress, string>>;
 }
 
-export default function ShippingForm({ value, onChange, errors = {} }: ShippingFormProps) {
+export default function ShippingForm({ value, onChange, showSaveAddressHint, errors = {} }: ShippingFormProps) {
   const update =
     (field: keyof ShippingAddress) => (e: React.ChangeEvent<HTMLInputElement>) =>
       onChange({ ...value, [field]: e.target.value });
@@ -28,6 +29,14 @@ export default function ShippingForm({ value, onChange, errors = {} }: ShippingF
       <p className="mb-3.5 flex items-center gap-2 text-lg font-medium text-charcoal">
         Shipping Address
       </p>
+      {showSaveAddressHint && (
+  <div className="mb-3 flex items-center justify-between gap-3 rounded-card border border-pink/30 bg-pink/5 px-4 py-3 text-sm text-charcoal">
+    <span>Save your address in your profile to use it next time.</span>
+    <Link href="/profile" className="shrink-0 font-semibold text-pink hover:underline">
+      Go to Profile
+    </Link>
+  </div>
+)}
       <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Input
           placeholder="full name"

@@ -1,7 +1,15 @@
-import { resend, EMAIL_FROM } from "./client";
+import nodemailer from "nodemailer";
 import { orderConfirmationEmail, returnStatusEmail, refundConfirmationEmail } from "./templates";
 import { generateInvoicePdf } from "@/app/lib/invoice/generateInvoicePdf";
 import type { IOrder } from "@/app/models/Order";
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_APP_PASSWORD,
+  },
+});
 
 interface Attachment {
   filename: string;
@@ -24,28 +32,31 @@ async function safeSend(params: {
   html: string;
   attachments?: Attachment[];
 }) {
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+    console.warn("Gmail not configured — skipping email.");
+    return null;
+  }
+
   try {
-    const result = await resend.emails.send({
-      from: EMAIL_FROM,
+    const result = await transporter.sendMail({
+      from: `"Elite Souls" <${process.env.GMAIL_USER}>`,
       to: params.to,
       subject: params.subject,
       html: params.html,
       attachments: params.attachments,
     });
-    if (result.error) {
-      console.error("Email send failed:", result.error);
-    }
+    console.log("Email sent:", result.messageId);
     return result;
   } catch (err) {
-    console.error("Email send threw:", err);
+    console.error("Email send failed:", err);
     return null;
   }
 }
 
 export async function sendOrderConfirmationEmail(order: IOrder) {
-  console.log(`Sending order confirmation email for order ${order.orderNumber} to ${order.shippingAddress.email}`);
-
   if (!order.shippingAddress.email) return;
+  console.log(`Sending order confirmation email for order ${order.orderNumber}`);
+
   const { subject, html } = orderConfirmationEmail(order);
   const invoice = await getInvoiceAttachment(order);
   return safeSend({
@@ -57,15 +68,17 @@ export async function sendOrderConfirmationEmail(order: IOrder) {
 }
 
 export async function sendReturnStatusEmail(order: IOrder, status: "Accepted" | "Rejected", adminNote?: string) {
-  console.log(`Sending return status email for order ${order.orderNumber} to ${order.shippingAddress.email}`);
   if (!order.shippingAddress.email) return;
+  console.log(`Sending return status email for order ${order.orderNumber}`);
+
   const { subject, html } = returnStatusEmail(order, status, adminNote);
   return safeSend({ to: order.shippingAddress.email, subject, html });
 }
 
 export async function sendRefundConfirmationEmail(order: IOrder, refundAmount: number) {
-  console.log(`Sending refund confirmation email for order ${order.orderNumber} to ${order.shippingAddress.email}`);
   if (!order.shippingAddress.email) return;
+  console.log(`Sending refund confirmation email for order ${order.orderNumber}`);
+
   const { subject, html } = refundConfirmationEmail(order, refundAmount);
   const invoice = await getInvoiceAttachment(order);
   return safeSend({
@@ -77,18 +90,13 @@ export async function sendRefundConfirmationEmail(order: IOrder, refundAmount: n
 }
 
 export async function sendLowStockAlert(productName: string, currentStock: number) {
-  console.log(`Sending low stock alert for ${productName} (${currentStock} left)`);
   const adminEmail = process.env.ADMIN_ALERT_EMAIL;
   if (!adminEmail) return;
+  console.log(`Sending low stock alert for ${productName} (${currentStock} left)`);
 
-  try {
-    await resend.emails.send({
-      from: EMAIL_FROM,
-      to: adminEmail,
-      subject: `Low stock: ${productName} (${currentStock} left)`,
-      html: `<p><strong>${productName}</strong> is down to <strong>${currentStock}</strong> units. Consider restocking.</p>`,
-    });
-  } catch (err) {
-    console.error("Low stock alert email failed:", err);
-  }
+  await safeSend({
+    to: adminEmail,
+    subject: `Low stock: ${productName} (${currentStock} left)`,
+    html: `<p><strong>${productName}</strong> is down to <strong>${currentStock}</strong> units. Consider restocking.</p>`,
+  });
 }
