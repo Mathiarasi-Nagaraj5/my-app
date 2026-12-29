@@ -58,10 +58,7 @@ export default function CheckoutSummary({
         )}
       </div>
 
-  <p className="flex items-center gap-1 text-xs text-ivory/50 pt-2.5">
-    <Icon name="info" size={14} aria-hidden="true" color="currentColor" iconNode={[]} />
-    Free delivery on all online payments
-  </p>
+ 
         {codFee > 0 && (
       <div className="flex justify-between text-sm text-ivory/75 pt-3.5">
         <span>COD convenience fee</span>
@@ -85,6 +82,9 @@ export default function CheckoutSummary({
       <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-ivory/50">
         <Lock size={12} /> Secure Checkout
       </p>
+       <p className="flex items-center gap-1 text-xs text-ivory/50 pt-2.5">
+    Free delivery on all online payments
+  </p>
     </div>
   );
 }
