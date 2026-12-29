@@ -294,7 +294,7 @@ export default function CheckoutSteps() {
         <div className="mb-7 flex justify-center gap-6 text-lg">
           <Link href="/cart" className="text-pink hover:underline">1. Bag</Link>
           <span className="font-semibold text-pink">2. Checkout</span>
-          <span className="text-charcoal/40">3. Done</span>
+          <span className="text-charcoal/40">3. Confirmed</span>
         </div>
 
         {orderError && (
