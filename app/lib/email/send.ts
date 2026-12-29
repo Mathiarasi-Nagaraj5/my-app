@@ -19,6 +19,7 @@ interface Attachment {
 // Returns the invoice link (for the button) and the PDF (to attach).
 async function getInvoice(order: IOrder): Promise<{ url?: string; attachments?: Attachment[] }> {
   const shiprocketOrderId = order.shipment?.shiprocketOrderId;
+  console.log(order.shipment)
   if (!shiprocketOrderId) {
     console.warn(`No Shiprocket order yet for ${order.orderNumber}, sending without invoice.`);
     return {};
@@ -69,6 +70,7 @@ export async function sendOrderConfirmationEmail(order: IOrder) {
   console.log(`Sending order confirmation email for order ${order.orderNumber}`);
 
   const invoice = await getInvoice(order);
+  console.log("Invoice URL:", invoice.url);
   const { subject, html } = orderConfirmationEmail(order, invoice.url);
 
   return safeSend({
