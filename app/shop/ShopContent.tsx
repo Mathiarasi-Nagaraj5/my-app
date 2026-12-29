@@ -7,6 +7,7 @@ import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import ProductCard from "../../components/ui/ProductCard";
 import FilterSidebar from "../../components/shop/Filtersidebar";
+import FilterDrawer from "../../components/shop/FilterDrawer";
 
 import {
   DEFAULT_FILTERS,
@@ -17,7 +18,7 @@ import {
 
 import { getProducts } from "@/services/product.service";
 
-const PAGE_SIZE = 12; // fills both 3 and 4 column rows
+const PAGE_SIZE = 12; // fills 2, 3 and 4 column rows
 
 type Sort = SortOption | "name-asc" | "name-desc";
 
@@ -176,12 +177,13 @@ export default function ShopContent() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setShowFilters((open) => !open)}
+              onClick={() => setShowFilters(true)}
               aria-expanded={showFilters}
-              aria-controls="shop-filters"
-              className="h-11 rounded-md border border-charcoal/40 px-4 text-sm text-charcoal hover:border-pink"
+              aria-haspopup="dialog"
+              className="h-11  border border-charcoal/40 px-4 text-sm text-ivory bg-charcoal hover:bg-charcoal/90"
+               
             >
-              {showFilters ? "Hide filters" : "Show filters"}
+              Filters
               {activeCount > 0 && ` (${activeCount})`}
             </button>
 
@@ -189,7 +191,7 @@ export default function ShopContent() {
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
               aria-label="Sort by"
-              className="h-11 rounded-md border border-charcoal/40 bg-transparent px-3 text-sm text-charcoal"
+              className="h-11 rounded-md border border-charcoal/40 bg-transparent px-3 text-sm bg-charcoal text-ivory hover:bg-charcoal/90"
             >
               {SORT_LABELS.map(([value, label]) => (
                 <option key={value} value={value}>
@@ -200,17 +202,16 @@ export default function ShopContent() {
           </div>
         </div>
 
-        <div
-          className={`grid grid-cols-1 gap-8 ${
-            showFilters ? "md:grid-cols-[200px_1fr]" : ""
-          }`}
+        <FilterDrawer
+          open={showFilters}
+          onClose={() => setShowFilters(false)}
+          resultCount={products.length}
+          loading={loading}
         >
-          {/* hidden with CSS so categories and colors aren't fetched again */}
-          <div id="shop-filters" className={showFilters ? "" : "hidden"}>
-            <FilterSidebar filters={filters} onChange={setFilters} />
-          </div>
+          <FilterSidebar filters={filters} onChange={setFilters} />
+        </FilterDrawer>
 
-          <div>
+        <div>
             {loading ? (
               <div className="py-16 text-center">Loading products...</div>
             ) : products.length === 0 ? (
@@ -220,9 +221,7 @@ export default function ShopContent() {
             ) : (
               <>
                 <div
-                  className={`grid grid-cols-2 gap-4 md:grid-cols-3 ${
-                    showFilters ? "" : "lg:grid-cols-4"
-                  }`}
+                  className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"
                 >
                   {visibleProducts.map((product) => (
                     <ProductCard key={product._id} product={product} />
@@ -241,7 +240,6 @@ export default function ShopContent() {
                 )}
               </>
             )}
-          </div>
         </div>
       </div>
     </>
