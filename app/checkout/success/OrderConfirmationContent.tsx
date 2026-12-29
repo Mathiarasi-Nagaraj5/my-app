@@ -119,17 +119,24 @@ export default function OrderConfirmationContent() {
           ))}
         </div>
 
-        <div className="mt-4 space-y-1.5 border-t border-charcoal/15 pt-4 text-sm text-charcoal/70">
-          <div className="flex justify-between"><span>subtotal</span><span>{formatINR(order.subtotal)}</span></div>
-          <div className="flex justify-between">
-            <span>Delivery</span>
-            <span>{order.delivery === 0 ? "free" : formatINR(order.delivery)}</span>
-            <Icon name="info" size={14} className="ml-1 inline-block text-charcoal/50" aria-label="All Online payment are delivery free" />
-          </div>
-          <div className="flex justify-between border-t border-charcoal/15 pt-2 text-base font-medium text-charcoal">
-            <span>Total</span><span>{formatINR(order.total)}</span>
-          </div>
-        </div>
+       <div className="mt-4 space-y-1.5 border-t border-charcoal/15 pt-4 text-sm text-charcoal/70">
+  <div className="flex justify-between">
+    <span>Subtotal</span>
+    <span>{formatINR(order.subtotal)}</span>
+  </div>
+  <div className="flex justify-between">
+    <span>Delivery</span>
+    <span>{order.delivery === 0 ? "Free" : formatINR(order.delivery)}</span>
+  </div>
+  <p className="flex items-center gap-1 text-xs text-charcoal/50">
+    <Icon name="info" size={14} aria-hidden="true" iconNode={[]} />
+    Free delivery on all online payments
+  </p>
+  <div className="flex justify-between border-t border-charcoal/15 pt-2 text-base font-medium text-charcoal">
+    <span>Total</span>
+    <span>{formatINR(order.total)}</span>
+  </div>
+</div>
       </div>
 
       {/* shipping address */}
