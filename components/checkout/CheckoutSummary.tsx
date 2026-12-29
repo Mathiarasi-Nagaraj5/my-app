@@ -57,8 +57,9 @@ export default function CheckoutSummary({
           </div>
         )}
       </div>
-  <p className="flex items-center gap-1 text-xs text-charcoal/50">
-    <Icon name="info" size={14} aria-hidden="true" iconNode={[]} />
+
+  <p className="flex items-center gap-1 text-xs text-ivory/50 pt-2.5">
+    <Icon name="info" size={14} aria-hidden="true" color="currentColor" iconNode={[]} />
     Free delivery on all online payments
   </p>
         {codFee > 0 && (

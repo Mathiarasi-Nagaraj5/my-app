@@ -128,8 +128,8 @@ export default function OrderConfirmationContent() {
     <span>Delivery</span>
     <span>{order.delivery === 0 ? "Free" : formatINR(order.delivery)}</span>
   </div>
-  <p className="flex items-center gap-1 text-xs text-charcoal/50">
-    <Icon name="info" size={14} aria-hidden="true" iconNode={[]} />
+  <p className="flex items-center gap-1 text-xs text-ivory/50">
+    <Icon name="info" size={14} aria-hidden="true" color="currentColor" iconNode={[]} />
     Free delivery on all online payments
   </p>
   <div className="flex justify-between border-t border-charcoal/15 pt-2 text-base font-medium text-charcoal">
