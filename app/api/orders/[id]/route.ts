@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import connectDB from "../../../lib/mongodb";
 import Order from "../../../models/Order";
 import { requireOwnerOrAdmin } from "@/app/lib/auth/requireOwnerorAdmin";
-
+import { cookies } from "next/headers";
+import { guestCookieName, isValidGuestToken } from "@/app/lib/guestOrder";
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -16,10 +17,16 @@ export async function GET(
     if (!order) {
       return NextResponse.json({ success: false, message: "Order not found" }, { status: 404 });
     }
-     const ownerCheck = await requireOwnerOrAdmin(order.userId);
-    if (!ownerCheck.ok) {
-      return NextResponse.json({ success: false, message: ownerCheck.message }, { status: ownerCheck.status });
-    }
+   const orderId = String(order._id);
+const token = (await cookies()).get(guestCookieName(orderId))?.value;
+const isGuestOwner = !order.userId && isValidGuestToken(orderId, token);
+
+if (!isGuestOwner) {
+  const ownerCheck = await requireOwnerOrAdmin(order.userId);
+  if (!ownerCheck.ok) {
+    return NextResponse.json({ success: false, message: ownerCheck.message }, { status: ownerCheck.status });
+  }
+}
 
     return NextResponse.json({ success: true, data: order });
   } catch {

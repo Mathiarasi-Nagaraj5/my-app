@@ -11,7 +11,7 @@ import {
 } from "@/app/lib/inventory/stock";
 import { sendOrderConfirmationEmail } from "@/app/lib/email/send";
 import { sendOrderConfirmation } from "@/app/lib/whatsapp/orderMessages";
-
+import { guestCookieName, signOrderId } from "@/app/lib/guestOrder";
 // ─────────────────────────────────────────────────────────────
 // GET /api/orders?userId=xxxxx
 // ─────────────────────────────────────────────────────────────
@@ -331,13 +331,28 @@ const total = Math.max(subtotal + delivery + COD_FEE - discount, 0);
     // Response
     // ─────────────────────────────────────────────
 
-    return NextResponse.json(
+        const response = NextResponse.json(
       {
         success: true,
         data: order,
       },
       { status: 201 }
     );
+
+    // Guest checkout: let this browser view the order it just placed
+    if (!userId) {
+      const id = String(order._id);
+
+      response.cookies.set(guestCookieName(id), signOrderId(id), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 7, // 7 days
+      });
+    }
+
+    return response;
   } catch (error) {
     console.error(
       "Create Order Error:",
