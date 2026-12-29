@@ -43,6 +43,7 @@ async function safeSend(params: {
 }
 
 export async function sendOrderConfirmationEmail(order: IOrder) {
+  console.log(`Sending order confirmation email for order ${order.orderNumber} to ${order.shippingAddress.email}`);
 
   if (!order.shippingAddress.email) return;
   const { subject, html } = orderConfirmationEmail(order);
@@ -56,12 +57,14 @@ export async function sendOrderConfirmationEmail(order: IOrder) {
 }
 
 export async function sendReturnStatusEmail(order: IOrder, status: "Accepted" | "Rejected", adminNote?: string) {
+  console.log(`Sending return status email for order ${order.orderNumber} to ${order.shippingAddress.email}`);
   if (!order.shippingAddress.email) return;
   const { subject, html } = returnStatusEmail(order, status, adminNote);
   return safeSend({ to: order.shippingAddress.email, subject, html });
 }
 
 export async function sendRefundConfirmationEmail(order: IOrder, refundAmount: number) {
+  console.log(`Sending refund confirmation email for order ${order.orderNumber} to ${order.shippingAddress.email}`);
   if (!order.shippingAddress.email) return;
   const { subject, html } = refundConfirmationEmail(order, refundAmount);
   const invoice = await getInvoiceAttachment(order);
@@ -74,6 +77,7 @@ export async function sendRefundConfirmationEmail(order: IOrder, refundAmount: n
 }
 
 export async function sendLowStockAlert(productName: string, currentStock: number) {
+  console.log(`Sending low stock alert for ${productName} (${currentStock} left)`);
   const adminEmail = process.env.ADMIN_ALERT_EMAIL;
   if (!adminEmail) return;
 

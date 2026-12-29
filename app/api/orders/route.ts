@@ -320,6 +320,9 @@ const total = Math.max(subtotal + delivery + COD_FEE - discount, 0);
     // Send confirmation email
     // ─────────────────────────────────────────────
 
+    console.log(
+      `Sending order confirmation email for order ${order.orderNumber} to ${order.shippingAddress.email}`
+    );
     await sendOrderConfirmationEmail(
       order
     );
